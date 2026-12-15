@@ -128,3 +128,11 @@ jobs:
         id: deploy3
         if: steps.deploy2.outcome == 'failure'
         uses: actions/deploy-pages@v5
+
+      # GitHub কখনও «সফল» বলেও পুরোনো সাইট রেখে দেয় (২০২৬-১২-১৫, ১৩ ঘণ্টা)। সাইট ৪০+ মিনিট পিছিয়ে থাকলে
+      # নতুন খালি কমিট দিয়ে ছাড়ায়; তাতেও না ছাড়লে রান ব্যর্থ (ও ইমেইল)। নিয়ম: app/scripts/check_live.py
+      - name: পাহারা (সাইটে সত্যিই নতুন খবর উঠেছে কি না)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: python3 app/scripts/check_live.py _site/data/meta.json
